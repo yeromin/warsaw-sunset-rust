@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1223">
+  <meta name="description" content="A full-screen sunset, sunrise and twilight clock. Choose a city for live countdowns and a daily light timeline.">
+  <title>Warsaw Sunset · Live Countdown</title>
+  <link data-trunk rel="icon" href="assets/favicon.png">
+  <link data-trunk rel="css" href="assets/styles.css">
+  <link data-trunk rel="rust" data-wasm-opt="0">
+</head>
+<body>
+  <main class="app">
+    <section class="scene" id="scene" aria-label="Live sunset visualization">
+      <div class="stars" id="stars" aria-hidden="true"></div>
+      <div class="sun" id="sun" aria-hidden="true"></div>
+      <div class="topbar">
+        <label class="location">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1116 0z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <select class="city-select" id="city-select" aria-label="City"><option value="warsaw">Warsaw, Poland</option></select>
+        </label>
+        <div class="top-actions">
+          <div class="live"><span class="pulse"></span>LIVE <span id="clock">--:--</span></div>
+          <button class="fullscreen" type="button" id="fullscreen" aria-label="Enter full screen" title="Enter full screen" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="hero-grid">
+        <div class="solar-panel">
+          <div class="phase"><span class="phase-dot" id="phase-dot"></span><span id="phase-text">Daylight</span></div>
+          <div class="solar-countdowns">
+            <div class="solar-timer dawn-timer"><div class="eyebrow">UNTIL DAWN</div><div class="counter" id="dawn-count">--:--</div><div class="sub" id="dawn-sub">Civil dawn · calculating…</div></div>
+            <div class="solar-timer"><div class="eyebrow" id="sun-label">UNTIL SUNSET</div><div class="counter" id="sun-count">--:--</div><div class="sub" id="sun-sub">Calculating sunset…</div></div>
+          </div>
+          <div class="darkness-inline"><span>✦ Astronomical darkness</span><strong id="dark-count">--:--</strong><span id="dark-sub">Calculating…</span></div>
+        </div>
+        <aside class="evening-aside" aria-label="Warsaw clock and evening routine">
+          <div class="wall-clock-card"><div class="eyebrow">WARSAW TIME · EUROPE/WARSAW</div><div id="wall-clock" class="wall-clock">--:--</div><div id="wall-date" class="wall-date"></div></div>
+          <div class="sleep-card" id="sleep-card" data-state="normal">
+            <div class="sleep-top">
+              <span class="sleep-heading">☾ Time for rest</span>
+              <span class="sleep-state" id="sleep-state">Normal</span>
+              <button class="sleep-edit" id="sleep-edit" type="button" aria-label="Edit evening schedule" aria-haspopup="dialog" aria-controls="sleep-settings" hidden>Edit</button>
+            </div>
+            <div class="sleep-count-row"><strong id="sleep-count">--:--</strong><span>until <span id="sleep-target-time">--:--</span><br>time to go to bed</span></div>
+            <div class="sleep-progress" role="progressbar" aria-label="Evening routine progress" aria-valuemin="0" aria-valuemax="100" id="sleep-progress"><span></span></div>
+            <div class="sleep-marks"><span><b id="sleep-wind-down-time">--:--</b> Wind down</span><span><b id="sleep-bedtime">--:--</b> Go to bed</span></div>
+            <div class="sleep-hint" id="sleep-hint">Make room for a gentle evening.</div>
+            <p class="sleep-save-note" id="sleep-save-note" role="status" hidden>This browser couldn’t remember the schedule. These times apply until you reload.</p>
+          </div>
+        </aside>
+      </div>
+      <svg class="hills" viewBox="0 0 960 140" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 74 Q130 37 252 75 T490 75 Q620 36 756 76 T960 67 V140 H0Z" fill="#17233a" opacity=".65"/>
+        <path d="M0 105 Q152 73 310 108 Q475 57 618 107 Q784 76 960 101 V140 H0Z" fill="#0b1529" opacity=".95"/>
+        <path d="M0 122 Q270 91 460 122 Q660 97 960 120 V140 H0Z" fill="#081120"/>
+      </svg>
+    </section>
+
+    <section class="bottom">
+      <div class="section-title"><strong>Today's light timeline</strong><span id="date-label">MON, NOV 09</span></div>
+      <div class="track-container">
+        <div class="track" id="track">
+          <div class="now-marker"></div>
+        </div>
+        <div class="track-labels"><span id="rise-label">✧ First glow</span><span id="timeline-end-label">✦ Complete darkness</span></div>
+        <div class="timeline-hint">Hover over a dot · Or tap to see the time and live countdown</div>
+      </div>
+      <div class="details-grid">
+        <div class="evening-panel">
+          <div class="milestones" id="evening-milestones"></div>
+          <div class="explain">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10v1"/></svg>
+            <div><strong>When is it actually dark?</strong><br>Around the end of civil twilight it already feels dark outside. Complete <em>astronomical</em> darkness is when the Sun reaches 18° below the horizon. Streetlights and clouds can still brighten the night sky.</div>
+          </div>
+        </div>
+        <div class="morning" aria-label="Next morning light forecast">
+          <div class="morning-top">
+            <div class="morning-heading"><span class="symbol" aria-hidden="true">☀</span>When will it get light outside?</div>
+            <span class="morning-date" id="morning-date">TOMORROW MORNING</span>
+          </div>
+          <div class="morning-grid">
+            <div class="morning-step"><div class="step-title">✧ First faint glow</div><strong class="step-time" id="morning-faint">05:29</strong><div class="step-description">Nautical dawn · very faint light</div></div>
+            <div class="morning-step important"><div class="step-title">◉ Light outdoors</div><strong class="step-time" id="morning-light">06:10</strong><div class="step-description">Civil dawn · usually light enough to walk</div></div>
+            <div class="morning-step"><div class="step-title">☀ Sunrise</div><strong class="step-time" id="morning-sunrise">06:47</strong><div class="step-description">Sun appears above the horizon</div></div>
+          </div>
+          <div class="morning-count"><span id="morning-count-label">Until outdoor light</span><strong id="morning-count">--:--</strong></div>
+        </div>
+      </div>
+      <div class="footer"><span id="local-time-note">Live countdown · Warsaw local time · Updated every second</span><span>Solar times: <a id="solar-reference" href="https://www.timeanddate.com/sun/poland/warsaw" target="_blank" rel="noopener noreferrer">timeanddate.com</a> · Sky is illustrative</span></div>
+    </section>
+  </main>
+  <template id="timeline-point-template">
+    <button class="timeline-point" type="button">
+      <span class="point-tooltip">
+        <span class="tip-title"></span>
+        <strong class="tip-time">--:--</strong>
+        <span class="tip-relative">Calculating…</span>
+      </span>
+    </button>
+  </template>
+  <template id="milestone-template">
+    <div class="milestone">
+      <div class="m-head"><span class="m-dot"></span><span class="m-title"></span></div>
+      <div class="m-time">--:--</div>
+      <div class="m-relative">—</div>
+    </div>
+  </template>
+  <dialog class="sleep-settings" id="sleep-settings" aria-labelledby="sleep-settings-title" aria-describedby="sleep-settings-description">
+    <form id="sleep-settings-form">
+      <h2 id="sleep-settings-title">Evening schedule</h2>
+      <p id="sleep-settings-description">Times follow the Warsaw clock.</p>
+      <label>Wind down <input id="sleep-wind-down-input" type="time" required autofocus></label>
+      <label>Go to bed <input id="sleep-bedtime-input" type="time" required></label>
+      <p class="sleep-settings-error" id="sleep-settings-error" role="alert" hidden>Choose a bedtime after wind-down. Times before 06:00 count toward the previous evening.</p>
+      <div class="sleep-settings-actions">
+        <button id="sleep-settings-cancel" type="button">Cancel</button>
+        <button type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

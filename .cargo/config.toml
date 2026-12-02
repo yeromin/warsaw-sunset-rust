@@ -1,0 +1,2 @@
+[env]
+CHRONO_TZ_TIMEZONE_FILTER = "^((Etc/)?UTC|Europe/(Warsaw|Kyiv|Berlin|London|Paris|Lisbon)|America/(New_York|Los_Angeles)|Asia/Tokyo|Australia/Sydney)$"
